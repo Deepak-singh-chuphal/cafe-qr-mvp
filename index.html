@@ -5,18 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>10% Off Next Visit</title>
   <style>
-    :root { --bg: #0f1115; --card: #181c23; --text: #f3f5f8; --muted: #9aa3b2; --accent: #22c55e; --border: #2a303c; }
+    :root {
+      --bg: #0f1115;
+      --card: #181c23;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #22c55e;
+      --border: #2a303c;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: grid; place-items: center; min-height: 100vh; }
-    .card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
     h1 { margin: 0 0 6px; font-size: 1.4rem; }
     p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
     label { display: block; font-size: 0.85rem; margin: 12px 0 6px; color: #d6dce5; }
-    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #101318; color: var(--text); font-size: 1rem; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #101318;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.1fr;
+      gap: 10px;
+    }
+    .consent {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
     .consent input { width: auto; margin-top: 3px; }
-    button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 10px; background: var(--accent); color: #07130b; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #07130b;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .msg { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
     .ok { display: block; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #bbf7d0; }
@@ -36,14 +89,18 @@
       <label for="phone">10-Digit WhatsApp Number</label>
       <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="9876543210" />
 
-      <div class="row">
+      <div class="row-3">
         <div>
-          <label for="birthDay">Birth Day</label>
+          <label for="birthDay">Day</label>
           <select id="birthDay" name="birth_day" required></select>
         </div>
         <div>
-          <label for="birthMonth">Birth Month</label>
+          <label for="birthMonth">Month</label>
           <select id="birthMonth" name="birth_month" required></select>
+        </div>
+        <div>
+          <label for="birthYear">Year</label>
+          <select id="birthYear" name="birth_year" required></select>
         </div>
       </div>
 
@@ -59,7 +116,7 @@
   </main>
 
   <script>
-   const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx3LRXkVqc7ehPi4a_Z2pMpxFQO_hnLQVjpteeQxwtgnnlEtOTaXxnIWCU5__Zj6z2P/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyD0ueGNl8tAzC6WIySJFjesQ_1TZxQYO8CuCIWvsavF-URoo5TIjPKGg0kG1HhmWoF/exec';
     const params = new URLSearchParams(location.search);
     const cafeName = (params.get('cafe') || 'Demo Cafe').trim();
     document.getElementById('cafeTitle').textContent = `10% Off Next Visit · ${cafeName}`;
@@ -81,6 +138,16 @@
       monthSel.appendChild(opt);
     });
 
+    const yearSel = document.getElementById('birthYear');
+    const currentYear = new Date().getFullYear();
+    for (let y = currentYear - 10; y >= 1940; y--) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = String(y);
+      if (y === 2003) opt.selected = true;
+      yearSel.appendChild(opt);
+    }
+
     const form = document.getElementById('leadForm');
     const btn = document.getElementById('submitBtn');
     const msg = document.getElementById('statusMsg');
@@ -94,6 +161,7 @@
       const phone = document.getElementById('phone').value.replace(/\D/g, '');
       const birth_day = Number(daySel.value);
       const birth_month = Number(monthSel.value);
+      const birth_year = Number(yearSel.value);
       const opt_in = document.getElementById('optIn').checked;
 
       if (!name || !/^[6-9]\d{9}$/.test(phone) || !opt_in) {
@@ -109,7 +177,7 @@
         const res = await fetch(WEB_APP_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ cafe_name: cafeName, name, phone, birth_day, birth_month, opt_in })
+          body: JSON.stringify({ cafe_name: cafeName, name, phone, birth_day, birth_month, birth_year, opt_in })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Submission failed');
