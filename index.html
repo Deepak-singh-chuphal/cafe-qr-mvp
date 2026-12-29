@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>10% Off Next Visit</title>
+  <style>
+    :root { --bg: #0f1115; --card: #181c23; --text: #f3f5f8; --muted: #9aa3b2; --accent: #22c55e; --border: #2a303c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: grid; place-items: center; min-height: 100vh; }
+    .card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    label { display: block; font-size: 0.85rem; margin: 12px 0 6px; color: #d6dce5; }
+    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #101318; color: var(--text); font-size: 1rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+    .consent input { width: auto; margin-top: 3px; }
+    button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 10px; background: var(--accent); color: #07130b; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
+    .ok { display: block; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #bbf7d0; }
+    .err { display: block; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; }
+    .code { font-family: ui-monospace, monospace; font-size: 1.1rem; font-weight: 700; display: block; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 id="cafeTitle">10% Off Your Next Visit</h1>
+    <p>Join our WhatsApp VIP list for an instant coupon and a birthday treat.</p>
+
+    <form id="leadForm" novalidate>
+      <label for="name">Your Name</label>
+      <input id="name" name="name" type="text" required placeholder="e.g., Rohan Verma" />
+
+      <label for="phone">10-Digit WhatsApp Number</label>
+      <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="9876543210" />
+
+      <div class="row">
+        <div>
+          <label for="birthDay">Birth Day</label>
+          <select id="birthDay" name="birth_day" required></select>
+        </div>
+        <div>
+          <label for="birthMonth">Birth Month</label>
+          <select id="birthMonth" name="birth_month" required></select>
+        </div>
+      </div>
+
+      <label class="consent">
+        <input id="optIn" name="opt_in" type="checkbox" required />
+        <span>I agree to receive my welcome coupon, birthday offer, and occasional updates from this cafe on WhatsApp.</span>
+      </label>
+
+      <button id="submitBtn" type="submit">Claim 10% Coupon</button>
+    </form>
+
+    <div id="statusMsg" class="msg" role="status"></div>
+  </main>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbwvj0xQsrfNbokaEmipJp8yiwR9a6wR-dcXcCvfE21N0oj0dIcjdSY-rhBHCPT0shyE/exec/exec';
+    const params = new URLSearchParams(location.search);
+    const cafeName = (params.get('cafe') || 'Demo Cafe').trim();
+    document.getElementById('cafeTitle').textContent = `10% Off Next Visit · ${cafeName}`;
+
+    const daySel = document.getElementById('birthDay');
+    for (let d = 1; d <= 31; d++) {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = String(d).padStart(2, '0');
+      daySel.appendChild(opt);
+    }
+
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const monthSel = document.getElementById('birthMonth');
+    months.forEach((m, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx + 1;
+      opt.textContent = `${String(idx + 1).padStart(2, '0')} - ${m}`;
+      monthSel.appendChild(opt);
+    });
+
+    const form = document.getElementById('leadForm');
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('statusMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'msg';
+      msg.style.display = 'none';
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.replace(/\D/g, '');
+      const birth_day = Number(daySel.value);
+      const birth_month = Number(monthSel.value);
+      const opt_in = document.getElementById('optIn').checked;
+
+      if (!name || !/^[6-9]\d{9}$/.test(phone) || !opt_in) {
+        msg.textContent = 'Enter your name, a valid 10-digit Indian mobile number, and tick the opt-in box.';
+        msg.classList.add('err');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Generating Coupon...';
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ cafe_name: cafeName, name, phone, birth_day, birth_month, opt_in })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Submission failed');
+
+        msg.innerHTML = `${data.duplicate ? 'Welcome back! Existing coupon:' : 'Coupon unlocked:'} <span class="code">${data.coupon_code}</span>`;
+        msg.classList.add('ok');
+        if (!data.duplicate) form.reset();
+      } catch (err) {
+        msg.textContent = err.message || 'Could not submit right now.';
+        msg.classList.add('err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Claim 10% Coupon';
+      }
+    });
+  </script>
+</body>
+</html>
